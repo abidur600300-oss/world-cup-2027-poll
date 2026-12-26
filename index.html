@@ -1,25 +1,163 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WORLD CUP 2027 — India vs Australia Public Fan Poll</title>
-  <meta name="theme-color" content="#061b50">
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: #061b50; }
-    body { display: flex; justify-content: center; align-items: flex-start; }
-    img {
-      display: block;
-      width: 100%;
-      max-width: 900px;
-      height: auto;
-      object-fit: contain;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06133e">
+<title>WORLD CUP 2027 – India vs Australia Fan Poll</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; background:#020a2c; font-family:Arial,Helvetica,sans-serif; }
+  body { display:flex; justify-content:center; align-items:flex-start; }
+  .stage {
+    position:relative; width:min(100vw, 56.25vh); aspect-ratio:9/16;
+    overflow:hidden; background:#06133e; line-height:1;
+    box-shadow:0 0 28px #001a75;
+  }
+  .poster { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hit {
+    position:absolute; border:0; padding:0; margin:0; background:transparent;
+    cursor:pointer; z-index:5; -webkit-tap-highlight-color:transparent;
+  }
+  .hit:focus-visible { outline:3px solid white; border-radius:14px; }
+  .vote-india { left:3.5%; top:35.0%; width:30.5%; height:5.5%; }
+  .vote-aus { left:66.0%; top:35.0%; width:30.5%; height:5.5%; }
+  .wheel {
+    position:absolute; z-index:3; left:22.0%; top:44.25%; width:56.0%;
+    aspect-ratio:1; border-radius:50%; overflow:hidden;
+    background-image:url("world-cup-wheel.png"); background-size:100% 100%;
+    background-position:center; transform:rotate(0deg);
+    filter:drop-shadow(0 0 4px #ffcb25);
+  }
+  .wheel.spinning { animation:spin 3.4s cubic-bezier(.12,.72,.15,1) forwards; }
+  @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(1800deg); } }
+  .spin-hit { z-index:7; left:39.5%; top:53.6%; width:21%; height:10%; border-radius:50%; }
+  .telegram-hit { left:2%; top:75.0%; width:96%; height:7.0%; }
+  .like-hit { left:2%; top:83.2%; width:31%; height:6.0%; }
+  .share-hit { left:34%; top:83.2%; width:31%; height:6.0%; }
+  .subscribe-hit { left:66%; top:83.2%; width:32%; height:6.0%; }
+  .counter {
+    position:absolute; z-index:8; color:#fff; font-weight:900; text-align:center;
+    text-shadow:0 2px 3px #001; pointer-events:none; white-space:nowrap;
+  }
+  .india-count { left:9.2%; top:31.6%; width:18%; font-size:clamp(14px,4.2vw,32px); }
+  .aus-count { left:72.5%; top:31.6%; width:18%; font-size:clamp(14px,4.2vw,32px); }
+  .total-count { left:38%; top:34.0%; width:24%; font-size:clamp(12px,3.4vw,25px); }
+  .percent-ind { left:4.2%; top:41.9%; width:24%; font-size:clamp(14px,4.2vw,31px); }
+  .percent-aus { right:4.2%; top:41.9%; width:24%; font-size:clamp(14px,4.2vw,31px); }
+  .status {
+    position:absolute; z-index:10; left:12%; right:12%; top:92.4%;
+    color:#ffe600; text-align:center; font-size:clamp(9px,2.3vw,16px);
+    font-weight:700; line-height:1.25; text-shadow:0 1px 2px #000;
+    pointer-events:none;
+  }
+  .notice {
+    position:fixed; z-index:20; left:50%; bottom:16px; transform:translateX(-50%);
+    width:max-content; max-width:92vw; padding:11px 15px; border-radius:12px;
+    color:white; background:#101d49; border:1px solid #4b83ff;
+    font-size:14px; text-align:center; display:none;
+  }
+  @media (min-width:700px) {
+    .stage { width:min(56.25vh, 430px); }
+  }
+</style>
 </head>
 <body>
-  <img src="world-cup-2027-poll.png" alt="World Cup 2027 India vs Australia">
-       
+<main class="stage" aria-label="World Cup 2027 India versus Australia public fan poll">
+  <img class="poster" src="world-cup-2027-poll.png" alt="World Cup 2027 India versus Australia fan poll design">
+  <div class="wheel" id="wheel" aria-hidden="true"></div>
+
+  <div class="counter india-count" id="indiaCount">0</div>
+  <div class="counter aus-count" id="ausCount">0</div>
+  <div class="counter total-count" id="totalCount">0 / 1500 · 0%</div>
+  <div class="counter percent-ind" id="indiaPercent">IND 50%</div>
+  <div class="counter percent-aus" id="ausPercent">AUS 50%</div>
+
+  <button class="hit vote-india" id="voteIndia" aria-label="Vote for India"></button>
+  <button class="hit vote-aus" id="voteAustralia" aria-label="Vote for Australia"></button>
+  <button class="hit spin-hit" id="spinButton" aria-label="Spin the wheel"></button>
+  <a class="hit telegram-hit" id="telegramLink" href="https://t.me/" target="_blank" rel="noopener" aria-label="Join Telegram"></a>
+  <button class="hit like-hit" id="likeButton" aria-label="Like"></button>
+  <button class="hit share-hit" id="shareButton" aria-label="Share"></button>
+  <a class="hit subscribe-hit" id="subscribeLink" href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="Subscribe on YouTube"></a>
+
+  <div class="status" id="status">DEMO POLL · Votes are saved on this browser only.</div>
+</main>
+<div class="notice" id="notice" role="status"></div>
+<script>
+(() => {
+  const TARGET = 1500;
+  const STORAGE_KEY = "wc2027-fan-poll-v1";
+  const $ = (id) => document.getElementById(id);
+  let data = { india: 0, australia: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && Number.isFinite(saved.india) && Number.isFinite(saved.australia)) {
+      data.india = Math.max(0, Math.floor(saved.india));
+      data.australia = Math.max(0, Math.floor(saved.australia));
+    }
+  } catch (_) {}
+
+  function showNotice(message) {
+    const box = $("notice");
+    box.textContent = message;
+    box.style.display = "block";
+    clearTimeout(showNotice.timer);
+    showNotice.timer = setTimeout(() => box.style.display = "none", 2600);
+  }
+  function render() {
+    const total = data.india + data.australia;
+    const ip = total ? Math.round(data.india / total * 100) : 50;
+    const ap = total ? 100 - ip : 50;
+    $("indiaCount").textContent = data.india.toLocaleString();
+    $("ausCount").textContent = data.australia.toLocaleString();
+    $("totalCount").textContent = `${total.toLocaleString()} / ${TARGET} · ${Math.round(total / TARGET * 100)}%`;
+    $("indiaPercent").textContent = `IND ${ip}%`;
+    $("ausPercent").textContent = `AUS ${ap}%`;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  function vote(team) {
+    const total = data.india + data.australia;
+    if (total >= TARGET) {
+      showNotice("Target of 1500 votes reached!");
+      return;
+    }
+    data[team] += 1;
+    render();
+    showNotice(team === "india" ? "Your demo vote: INDIA!" : "Your demo vote: AUSTRALIA!");
+  }
+  $("voteIndia").addEventListener("click", () => vote("india"));
+  $("voteAustralia").addEventListener("click", () => vote("australia"));
+
+  let spinning = false;
+  $("spinButton").addEventListener("click", () => {
+    if (spinning) return;
+    spinning = true;
+    const wheel = $("wheel");
+    wheel.classList.remove("spinning");
+    // Restart the CSS animation on every tap.
+    void wheel.offsetWidth;
+    wheel.classList.add("spinning");
+    $("status").textContent = "THE WHEEL IS SPINNING…";
+    setTimeout(() => {
+      spinning = false;
+      const winner = Math.random() < 0.5 ? "INDIA 🇮🇳" : "AUSTRALIA 🇦🇺";
+      $("status").textContent = `WHEEL RESULT: ${winner} · FOR FUN ONLY`;
+      showNotice(`Wheel result: ${winner} — just for fun!`);
+    }, 3450);
+  });
+
+  $("likeButton").addEventListener("click", () => showNotice("Thanks for the like!"));
+  $("shareButton").addEventListener("click", async () => {
+    const shareData = { title: "WORLD CUP 2027 Fan Poll", text: "Vote: India 🇮🇳 vs Australia 🇦🇺", url: location.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(location.href); showNotice("Website link copied!"); }
+      else showNotice("Copy this website link from your browser.");
+    } catch (_) {}
+  });
+  render();
+})();
+</script>
 </body>
 </html>
